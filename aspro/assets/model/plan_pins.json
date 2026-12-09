@@ -1,0 +1,49 @@
+{
+ "pins": {
+  "arrival": [
+   42.74,
+   3.51
+  ],
+  "hotel": [
+   59.17,
+   47.75
+  ],
+  "walk": [
+   68.45,
+   68.03
+  ],
+  "beach": [
+   43.93,
+   63.73
+  ],
+  "spa": [
+   40.83,
+   26.86
+  ],
+  "villas_west": [
+   50.6,
+   31.78
+  ],
+  "villas_east": [
+   79.17,
+   52.67
+  ],
+  "apartments": [
+   66.49,
+   36.46
+  ]
+ },
+ "counts": {
+  "hotel_keys": 114,
+  "walk_m": 1090,
+  "lookouts": 5,
+  "villas_west": 24,
+  "villas_east": 24,
+  "apartments": 54
+ },
+ "villas_total": 48,
+ "cliff_top_m": 208,
+ "plan_m_per_px": 1.031,
+ "plan_width_m": 1650,
+ "frames": 36
+}

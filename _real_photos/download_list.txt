@@ -1,0 +1,31 @@
+Real-site photos from Wikimedia Commons (free licences, credit needed). 18 files.
+Open each link in the RDS Chrome: it shows the photo at 1920 px. Right-click > Save image as... with the name on the left.
+Then copy all 18 into:  D:\Bledner AI\market-research\site\_real_photos\
+
+== canyon
+canyon_1.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/The_road_to_shore_red_sea_in_ain_elsokhna_suiz_Egypt.jpg?width=1920
+canyon_2.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/2009%2C_Egypt%2C_Hurghada-Cairo_road_-_panoramio.jpg?width=1920
+canyon_3.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Galala_Road.jpg?width=1920
+canyon_4.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/The_perspective_of_the_galala_Plateau_Road_in_egypt.jpg?width=1920
+
+== aspro
+aspro_1.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Sunset_at_Petra_tou_Romiou_%2815547156998%29.jpg?width=1920
+aspro_2.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Chypre_Petra_Tou_Romiou_-_panoramio.jpg?width=1920
+aspro_3.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Rock_formations_on_Cyprus_%288010192519%29.jpg?width=1920
+aspro_4.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Petra_tou_Romiou_at_Cyprus_01.jpg?width=1920
+
+== island
+island_1.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Island_park_-_panoramio.jpg?width=1920
+island_2.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Island_beach_-_panoramio.jpg?width=1920
+island_3.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Waterfront_King_Abdullah_Economic_City.jpg?width=1920
+
+== terraces
+terraces_1.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/CIMG2733_Fishing_Net_On_Reef_%282692835363%29.jpg?width=1920
+terraces_2.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Ras_Abu_Galum_2020-03-20-6.jpg?width=1920
+terraces_3.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Abu_Galum_Protectorate.jpg?width=1920
+
+== caves
+caves_1.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Cala_en_Porter_%2836737923103%29.jpg?width=1920
+caves_2.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Cala%27n_Porter%2C_Menorca_%2814214162173%29.jpg?width=1920
+caves_3.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Calan_n_Porter%2C_Cueva_d%27en_Xoroi_-_panoramio.jpg?width=1920
+caves_4.jpg   https://commons.wikimedia.org/wiki/Special:FilePath/Caves_of_Xoroi%2C_Cala_en_Porter_IMG_4205_-_panoramio.jpg?width=1920

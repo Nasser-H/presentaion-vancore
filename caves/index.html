@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marès Grotto Suites · ادخل المغارة</title>
+<link rel="stylesheet" href="../shared/fonts/fonts.css">
+<style>
+:root{
+  --ink:#0E0E0E; --ink-2:#171512; --panel:#1E1B17; --line:#3A332A;
+  --stone:#CBB89A; --stone-hi:#EEE6D6; --stone-lo:#9C8E78;
+  --gold:#C9A24A; --sea:#0F4C4A; --sea-hi:#7FB8B3;
+  --serif:'El Messiri', Georgia, 'Times New Roman', serif;
+  --sans:'Readex Pro', 'Segoe UI', Tahoma, sans-serif;
+  --pad:clamp(20px, 6vw, 128px);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--stone);font:300 clamp(16px,1.25vw,22px)/1.7 var(--sans);overflow-x:hidden}
+h1,h2,h3{font-family:var(--serif);color:var(--stone-hi);margin:0;font-weight:600;line-height:1.2}
+h1{font-size:clamp(44px,7vw,120px);font-weight:700}
+h2{font-size:clamp(30px,3.6vw,64px)}
+h3{font-size:clamp(20px,1.7vw,30px)}
+p{margin:0}
+img{max-width:100%;display:block}
+.latin{direction:ltr;unicode-bidi:isolate;font-family:var(--sans)}
+.cap{color:var(--gold);font-weight:500;font-size:clamp(13px,1vw,17px);letter-spacing:.02em;margin-bottom:14px}
+.muted{color:var(--stone-lo)}
+.lead{font-size:clamp(18px,1.7vw,30px);color:var(--stone-hi);line-height:1.6}
+.disc{font-size:13px;color:var(--stone-lo)}
+.chapter{position:relative;padding:clamp(80px,12vh,160px) var(--pad);max-width:1600px;margin:0 auto}
+.chapter-head{display:flex;align-items:baseline;gap:18px;margin-bottom:clamp(24px,4vh,48px);flex-wrap:wrap}
+.chapter-num{font-family:var(--serif);color:var(--gold);font-size:clamp(14px,1.1vw,18px);border:1px solid var(--line);padding:4px 12px}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity 1.1s ease,transform 1.1s ease}
+.reveal.in{opacity:1;transform:none}
+.grid{display:grid;gap:clamp(14px,1.6vw,28px)}
+.card{background:var(--panel);border-top:2px solid var(--gold);padding:clamp(18px,2vw,32px)}
+.card .num{font-family:var(--serif);color:var(--gold);font-size:clamp(36px,4vw,72px);line-height:1}
+
+/* ---------- fixed film chrome: timecode + chapter ---------- */
+#tc{position:fixed;top:14px;left:18px;z-index:40;font:500 12px/1 var(--sans);color:var(--stone-lo);direction:ltr;letter-spacing:.12em;pointer-events:none;mix-blend-mode:difference}
+#tc b{color:var(--gold);font-weight:500}
+#fict{position:fixed;top:12px;right:18px;z-index:40;font-size:12px;color:var(--stone-lo);pointer-events:none}
+
+/* ---------- opening ---------- */
+#open{position:relative;height:100vh;min-height:560px;overflow:hidden;background:#000}
+.kb{position:absolute;inset:0;overflow:hidden}
+.kb img{width:100%;height:100%;object-fit:cover;animation:kb 26s ease-in-out infinite alternate;transform-origin:60% 40%}
+@keyframes kb{from{transform:scale(1.02) translate(0,0)}to{transform:scale(1.16) translate(-2%,1.5%)}}
+.lb{position:absolute;left:0;right:0;background:#000;z-index:5;transition:height .2s linear}
+.lb.t{top:0}.lb.b{bottom:0}
+#open .lb{height:11vh}
+#open .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.1),rgba(0,0,0,.75) 70%),linear-gradient(0deg,rgba(0,0,0,.55),transparent 45%)}
+#open .copy{position:absolute;inset:11vh var(--pad);display:flex;flex-direction:column;justify-content:center;gap:18px;z-index:6;max-width:900px}
+#open .scroll{position:absolute;bottom:calc(11vh + 18px);left:50%;transform:translateX(-50%);z-index:7;font-size:13px;color:var(--stone-hi);opacity:.8;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translate(-50%,8px)}}
+
+/* ---------- ranking ---------- */
+.rank{display:grid;gap:8px}
+.rk{display:grid;grid-template-columns:minmax(84px,130px) 1fr 54px minmax(90px,250px);align-items:center;gap:12px;font-size:clamp(13px,1vw,17px)}
+.rk .bar{height:14px;background:var(--line);position:relative}
+.rk .bar i{position:absolute;inset:0 0 0 auto;width:0;background:var(--stone-lo);transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.rk.pass .bar i{background:var(--gold)}
+.rk.alt .bar i{background:var(--sea-hi)}
+.rk .sc{font-family:var(--serif);color:var(--stone-hi);direction:ltr;text-align:left}
+.rk .g{color:var(--stone-lo)} .rk.pass .g{color:var(--gold)} .rk.alt .g{color:var(--sea-hi)}
+.rank.in .bar i{width:var(--w)}
+.lost{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:clamp(28px,4vh,48px)}
+.lost .card h3 span{color:var(--gold);font-family:var(--sans);font-size:.7em}
+
+/* ---------- site ---------- */
+.site-hero{position:relative;height:min(78vh,820px);overflow:hidden;margin:0 calc(var(--pad) * -1)}
+.site-hero .lb{height:7vh}
+.site-hero .pin{position:absolute;top:47%;left:45%;width:26px;height:26px;border:2px solid var(--gold);border-radius:50%;z-index:4;box-shadow:0 0 0 8px rgba(201,162,74,.18);animation:pulse 2.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 22px rgba(201,162,74,0)}}
+.site-hero .label{position:absolute;bottom:calc(7vh + 14px);right:var(--pad);z-index:6;background:rgba(14,14,14,.78);padding:12px 18px;border-right:2px solid var(--gold);max-width:min(560px,80%)}
+.facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-top:clamp(24px,4vh,44px)}
+.facts .card p:first-child{color:var(--gold);font-size:13px;margin-bottom:4px}
+.profile{margin-top:clamp(36px,6vh,72px);display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:clamp(20px,3vw,56px);align-items:center}
+.svgwrap{position:relative;background:var(--ink-2);border:1px solid var(--line);padding:clamp(10px,1.4vw,22px)}
+.svgwrap svg{width:100%;height:auto;display:block;direction:ltr}
+.svgwrap .yl{position:absolute;top:10px;left:14px;font-size:12px;color:var(--stone-lo)}
+.svgwrap .xl{position:absolute;bottom:8px;right:14px;font-size:12px;color:var(--stone-lo)}
+.svgwrap .x0{position:absolute;bottom:8px;left:14px;font-size:12px;color:var(--stone-lo)}
+.draw{stroke-dasharray:2000;stroke-dashoffset:2000;transition:stroke-dashoffset 2.6s ease}
+.in .draw{stroke-dashoffset:0}
+.legend{display:grid;gap:12px;font-size:clamp(14px,1.05vw,18px)}
+.legend div{display:flex;gap:12px;align-items:flex-start}
+.legend i{flex:0 0 28px;height:5px;margin-top:.7em}
+
+/* ---------- THE CAVE: carved cliff section (pinned) ---------- */
+#carve{position:relative;height:620vh;background:#050505}
+#carve .stage{position:sticky;top:0;height:100vh;overflow:hidden;background:radial-gradient(ellipse at 35% 25%,#1b1813 0,#070706 70%)}
+#carve .lb{z-index:8}
+#carve .lb.t,#carve .lb.b{height:var(--bar,0vh)}
+.cv-wrap{position:absolute;top:calc(var(--bar,0vh) + 16px);bottom:calc(var(--bar,0vh) + 16px);left:var(--pad);right:var(--pad);display:grid;grid-template-columns:minmax(280px,380px) minmax(0,1fr);gap:clamp(20px,3vw,56px);align-items:center}
+.cv-panel{display:grid;gap:12px;align-content:center;min-width:0}
+.cv-step{color:var(--gold);font-size:13px;font-weight:500}
+.cv-read{display:flex;gap:16px;align-items:baseline;flex-wrap:wrap;border-top:2px solid var(--gold);padding-top:12px}
+.cv-read .el{font-family:var(--serif);color:var(--stone-hi);font-size:clamp(34px,3.4vw,62px);line-height:1}
+.cv-read .dp{color:var(--stone-lo);font-size:14px}
+.cv-cap{min-height:5.1em}
+.cv-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cv-chips button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;padding:6px 8px;border:1px solid var(--gold);color:var(--stone-hi);font:400 13px/1.25 var(--sans);text-align:center;display:flex;align-items:center;justify-content:center}
+.cv-chips button[disabled]{cursor:default;color:#5f574a;border:1px dashed var(--line)}
+.cv-chips button:not([disabled]):hover,.cv-chips button:focus-visible{background:var(--gold);color:var(--ink)}
+.cv-svg{position:relative;min-width:0;height:100%}
+.cv-svg svg{width:100%;height:100%;display:block;direction:ltr}
+.cv-svg .u{outline:none}
+.cv-svg .u:not(.off){cursor:pointer}
+.cv-svg .u.off{pointer-events:none}
+.cv-svg .u .ring{fill:none;stroke:transparent;stroke-width:3;transition:stroke .3s}
+.cv-svg .u:not(.off):hover .ring,.cv-svg .u:focus-visible .ring{stroke:#EEE6D6}
+.cv-svg .lvl{font:400 20px/1 'Readex Pro',sans-serif;fill:#9C8E78}
+.cv-svg .lvl.on{fill:#C9A24A}
+.title-card{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;pointer-events:none;opacity:0;transition:opacity .9s ease;padding:0 var(--pad);background:radial-gradient(ellipse at center,rgba(0,0,0,.85),rgba(0,0,0,.55) 70%)}
+.title-card.on{opacity:1}
+.title-card .cap{margin:0}
+.title-card h2{font-size:clamp(34px,5.6vw,96px);text-shadow:0 4px 30px rgba(0,0,0,.8)}
+.cv-anchor{position:absolute;left:0;width:1px;height:1px}
+
+/* ---------- suite card ---------- */
+#ucard{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.62);padding:20px}
+#ucard.open{display:flex}
+#ucard .box{background:var(--panel);border-top:3px solid var(--gold);width:min(460px,100%);padding:clamp(20px,2vw,30px);display:grid;gap:12px;max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#ucard .demo{justify-self:start;border:1px solid var(--gold);color:var(--gold);font-size:12px;padding:2px 10px}
+#ucard dl{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;margin:0;font-size:clamp(15px,1.05vw,18px)}
+#ucard dt{color:var(--stone-lo)}
+#ucard dd{margin:0;color:var(--stone-hi)}
+#ucard button{all:unset;cursor:pointer;justify-self:start;border:1px solid var(--line);padding:10px 16px;color:var(--stone-hi);font-size:14px}
+#ucard button:hover,#ucard button:focus-visible{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- heritage ---------- */
+.her{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
+.her-img{position:relative;min-height:420px;overflow:hidden}
+.her-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:sepia(.25) contrast(1.05)}
+.her-img .lb{height:28px}
+.her-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ideas{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(28px,4vh,48px)}
+.ideas .card{border-top-color:var(--sea-hi)}
+.ideas .card b{color:var(--stone-hi);font-weight:500;display:block;margin-bottom:6px}
+
+/* ---------- nature ---------- */
+#nature{background:var(--sea);color:var(--stone-hi);max-width:none}
+#nature .inner{max-width:1600px;margin:0 auto}
+#nature .card{background:rgba(0,0,0,.22);border-top-color:var(--stone)}
+#nature .card .num{color:var(--stone-hi)}
+.nat{grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+
+/* ---------- gallery ---------- */
+.gal{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gal button{all:unset;cursor:zoom-in;position:relative;display:block;overflow:hidden;aspect-ratio:1/1;background:var(--panel)}
+.gal button img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s ease,filter .6s}
+.gal button:hover img,.gal button:focus-visible img{transform:scale(1.06);filter:brightness(1.08)}
+.gal button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.gal .tag{position:absolute;right:0;bottom:0;left:0;padding:40px 18px 14px;background:linear-gradient(transparent,rgba(0,0,0,.85));color:var(--stone-hi);font-family:var(--serif);font-size:clamp(16px,1.4vw,26px)}
+.gal .tag small{display:block;font-family:var(--sans);color:var(--gold);font-size:12px}
+
+/* ---------- viewer ---------- */
+#viewer{position:fixed;inset:0;z-index:100;background:#000;display:none}
+#viewer.open{display:flex}
+#viewer .vimg{flex:0 0 auto;height:100vh;width:min(100vh,calc(100vw - 420px));display:flex;align-items:center;justify-content:center}
+#viewer .vimg img{max-width:100%;max-height:100vh;object-fit:contain}
+#viewer .vside{flex:1 1 auto;min-width:0;padding:clamp(24px,3vw,56px);display:flex;flex-direction:column;gap:18px;justify-content:center;overflow:auto}
+#viewer .decide{background:var(--panel);border-top:2px solid var(--gold);padding:20px 24px;display:grid;gap:8px}
+#viewer .decide .t{color:var(--gold);font-weight:500}
+#viewer .src{color:var(--sea-hi)}
+#viewer .nav{display:flex;gap:10px;flex-wrap:wrap}
+#viewer .nav button{all:unset;cursor:pointer;border:1px solid var(--line);padding:10px 16px;color:var(--stone-hi);font-size:14px}
+#viewer .nav button:hover,#viewer .nav button:focus-visible{border-color:var(--gold);color:var(--gold)}
+#viewer .count{color:var(--stone-lo);font-size:13px}
+
+/* ---------- 3D turntable, layout plan, phases (from the Blender massing model) ---------- */
+.tt{position:relative;overflow:hidden;background:#9aa3ad;aspect-ratio:16/9;cursor:grab;touch-action:pan-y;user-select:none;outline-offset:4px;border-top:2px solid var(--gold)}
+.tt:active{cursor:grabbing}
+.tt:focus-visible{outline:2px solid var(--gold)}
+.tt img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.tt-ui{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;background:rgba(14,14,14,.68);padding:6px;color:var(--stone-hi)}
+.tt-ui button{all:unset;cursor:pointer;width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--line);font-size:18px}
+.tt-ui button:hover,.tt-ui button:focus-visible{border-color:var(--gold);color:var(--gold)}
+.tt-hint{font-size:14px;padding:0 6px;white-space:nowrap}
+.tt-ve{position:absolute;top:12px;right:14px;font-size:12px;color:#1c1a16;background:rgba(238,230,214,.85);padding:3px 10px}
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:clamp(18px,2vw,32px);align-items:start}
+.lay-map{position:relative;overflow:hidden;background:#cfc3a8;border-top:2px solid var(--gold)}
+.lay-map img{width:100%;height:auto;display:block}
+.lay-pin{all:unset;box-sizing:border-box;position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--sans);color:#0E0E0E;border:2px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.4);cursor:pointer;transition:transform .2s}
+.lay-pin.hi,.lay-pin:hover,.lay-pin:focus-visible{transform:translate(-50%,-50%) scale(1.25);z-index:3}
+.lay-tag{position:absolute;font-size:13px;color:#1c1a16;background:rgba(238,230,214,.88);padding:3px 10px}
+.lay-tag.t-s{bottom:4%;left:50%;transform:translateX(-50%)}.lay-tag.t-n{top:4%;right:4%}
+.lay-scale{position:absolute;bottom:4%;right:4%;width:calc(100% * 100 / var(--pw,900));min-width:44px;display:flex;flex-direction:column;gap:3px;font-size:12px;color:#fff;pointer-events:none}
+.lay-scale i{display:block;height:6px;border:2px solid #fff;border-top:0}
+.lay-north{position:absolute;top:4%;left:4%;width:40px;height:40px;border-radius:50%;background:rgba(238,230,214,.9);display:grid;place-items:center;color:#1c1a16;font-size:18px;line-height:1}
+.lay-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.lay-list li{display:grid;grid-template-columns:32px 1fr;gap:12px;align-items:start;padding:10px 12px;background:var(--panel);cursor:pointer;transition:background .2s;border-right:2px solid transparent}
+.lay-list li.hi,.lay-list li:hover{background:#2a251e;border-right-color:var(--gold)}
+.lay-list .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#0E0E0E;font-weight:600}
+.lay-list b{display:block;font-size:16px;font-weight:500;color:var(--stone-hi)}.lay-list small{color:var(--stone-lo);font-size:13px;line-height:1.5}
+.ph{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,1.4vw,22px)}
+.ph-card{background:var(--panel);border-top:4px solid var(--c);padding:22px 20px 20px}
+.ph-card .yr{font-size:14px;font-weight:500;color:var(--c)}
+.ph-card h3{margin:6px 0 10px}
+.ph-card ul{margin:0;padding-inline-start:18px;font-size:clamp(14px,1vw,16px);line-height:1.7}
+.ph-card .k{margin-top:12px;font-size:13px;color:var(--gold)}
+@media (max-width:900px){.lay{grid-template-columns:1fr}.ph{grid-template-columns:1fr 1fr}.lay-pin{width:26px;height:26px;font-size:13px}.tt-hint{font-size:12px}.lay-tag{font-size:11px}}
+@media (max-width:560px){.ph{grid-template-columns:1fr}.tt-ui button{width:36px;height:36px}}
+
+/* ---------- storyboard ---------- */
+.sb{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sb figure{margin:0}
+.sb .sbimg{aspect-ratio:16/9;overflow:hidden;position:relative}
+.sb .sbimg img{width:100%;height:100%;object-fit:cover;transition:transform 8s linear}
+.sb figure:hover img{transform:scale(1.12)}
+.sb figcaption{margin-top:10px;font-size:clamp(14px,1vw,17px)}
+.sb figcaption b{color:var(--gold);font-family:var(--serif);font-weight:600}
+.sb .src{font-size:11px;color:var(--stone-lo)}
+
+/* ---------- roadmap ---------- */
+.road{position:relative;display:grid;gap:0;margin-top:10px}
+.step{display:grid;grid-template-columns:70px minmax(110px,180px) 1fr 110px;gap:16px;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--line)}
+.step .n{font-family:var(--serif);color:var(--gold);font-size:clamp(26px,2.4vw,40px)}
+.step h3{font-size:clamp(18px,1.5vw,26px)}
+.step .w{color:var(--sea-hi);text-align:left;font-size:14px}
+
+/* ---------- tldr ---------- */
+#tldr{position:relative;min-height:100vh;max-width:none;padding:0;overflow:hidden;background:#000}
+#tldr .kb img{filter:brightness(.42)}
+#tldr .inner{position:relative;z-index:6;max-width:1100px;padding:clamp(90px,14vh,150px) var(--pad) 150px;margin-right:0}
+#tldr .lb{height:9vh}
+.tl{display:grid;gap:14px;margin-top:28px}
+.tl div{display:grid;grid-template-columns:110px 1fr;gap:16px;border-top:1px solid rgba(238,230,214,.18);padding-top:12px}
+.tl b{color:var(--gold);font-weight:500}
+.endnote{margin-top:28px;font-size:13px;color:var(--stone-lo)}
+
+/* ---------- mobile ---------- */
+@media (max-width:820px){
+  .rk{grid-template-columns:76px 1fr 40px;row-gap:2px}
+  .rk .g{grid-column:1 / -1;font-size:12px;margin-top:-2px}
+  .profile,.her{grid-template-columns:1fr}
+  .her-cards{grid-template-columns:1fr 1fr}
+  .gal{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sb{grid-template-columns:1fr}
+  .ideas{grid-template-columns:1fr}
+  .step{grid-template-columns:44px 1fr;gap:4px 12px}
+  .step p{grid-column:2}
+  .step .w{grid-column:2;text-align:right}
+  .tl div{grid-template-columns:1fr;gap:2px}
+  #viewer{flex-direction:column;overflow:auto}
+  #viewer .vimg{width:100vw;height:auto;flex:0 0 auto}
+  #viewer .vimg img{max-height:70vh}
+  #viewer .vside{justify-content:flex-start;padding:20px 20px 40px;overflow:visible}
+  .site-hero{height:62vh}
+  #fict{display:none}
+  #tc{display:none}
+  .cv-wrap{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;left:12px;right:12px;top:calc(var(--bar,0vh) + 8px);bottom:max(calc(var(--bar,0vh) + 10px),86px);gap:8px;align-items:stretch}
+  .cv-svg{order:1}.cv-panel{order:2;gap:7px}
+  .cv-read{padding-top:8px}.cv-read .el{font-size:30px}.cv-read .dp{font-size:13px}
+  .cv-panel h3{font-size:18px}.cv-cap{min-height:3.4em;font-size:14px;line-height:1.55}
+  .cv-panel .disc{font-size:11px;line-height:1.45}
+  #ucard{align-items:flex-end;padding:0}
+  #ucard .box{width:100%;max-height:85vh}
+}
+@media (prefers-reduced-motion:reduce){
+  .kb img{animation:none}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<div id="tc"><b>REC</b> · <span id="tcv">00:00:00</span> · <span id="tcc">OPENING</span></div>
+<div id="fict">مشروع خيالي للعرض بس</div>
+
+<!-- ======================= OPENING ======================= -->
+<header id="open">
+  <div class="kb"><img src="assets/c1.jpg" alt="كونسبت: سويتات محفورة في جرف حجر على البحر"></div>
+  <div class="shade"></div>
+  <div class="lb t"></div><div class="lb b"></div>
+  <div class="copy">
+    <p class="cap">Vancore · Demo Project · منورقة، إسبانيا</p>
+    <h1 class="latin" style="text-align:right">Marès Grotto Suites</h1>
+    <p class="lead">سويتات قليلة فاخرة محفورة في وش جرف حجر، وحمام سباحة في مغارة على مستوى البحر، وبافيليون للوصول فوق الهضبة.</p>
+    <p class="disc">مشروع خيالي للعرض بس، على جرف حقيقي · الصورة AI concept، للإلهام بس</p>
+  </div>
+  <div class="scroll">انزل عشان تدخل المغارة ↓</div>
+</header>
+
+<!-- ======================= 1 MARKET ======================= -->
+<section class="chapter" id="market" data-ch="MARKET">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 1</span><h2>ليه إسبانيا، وليه منورقة</h2></div>
+  <p class="lead reveal" style="max-width:1100px;margin-bottom:clamp(28px,5vh,56px)">قيّمنا 11 دولة على 5 بسبع أوزان. بعدها حطينا فلتر واحد: <b style="color:var(--gold);font-weight:500">جرف حجر جيري من 20 لـ 60 م طالع من البحر</b>. إسبانيا رابعة في الترتيب، بس أول دولة تعدّي الفلتر.</p>
+  <div class="rank reveal" id="rank"></div>
+  <p class="disc reveal" style="margin-top:14px">إسبانيا كلها 3.65، وجزر البليار لوحدها 3.80 لأن 29.8% من المشترين أجانب (europapress). منورقة حوالي 2,897 €/م² (مرصد السكن، حكومة البليار).</p>
+
+  <div class="grid lost">
+    <div class="card reveal"><h3>مصر <span class="latin">3.50</span></h3><p>جرف عجيبة جميل، بس 9 م بس في أول 150 م من الميه. أقل من الـ 20 م المطلوبين، فمفيش وش يتحفر فيه سويتات.</p></div>
+    <div class="card reveal"><h3>السعودية <span class="latin">3.80</span></h3><p>ساحل نيوم مسطح، 15 م في أول 150 م. وخليج العقبة جرانيت مش حجر جيري، و6 م بس.</p></div>
+    <div class="card reveal"><h3>قبرص والإمارات <span class="latin">4.00 · 3.75</span></h3><p>قبرص: Cape Greco جرفه 14 م وجوه حديقة وطنية. الإمارات: الساحل رملي ومنخفض.</p></div>
+    <div class="card reveal" style="border-top-color:var(--sea-hi)"><h3>الاحتياطي: مالطا <span class="latin">3.05</span></h3><p>وادي الزريق، جرف 49 م بعد 50 م من الميه. لو منورقة وقعت، دي البديل.</p></div>
+  </div>
+  <p class="muted reveal" style="margin-top:24px;max-width:1100px">السوق لوحده مش كفاية للفكرة دي. من غير جرف عالي طالع من البحر، مفيش مغارات ولا حمام في مغارة. مصر والسعودية كانوا مرشحين كاملين، والساحل هو اللي وقّعهم.</p>
+</section>
+
+<!-- ======================= 2 SITE ======================= -->
+<section class="chapter" id="site" data-ch="THE CLIFF">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 2</span><h2>الجرف: غرب Cala en Porter</h2></div>
+  <div class="site-hero reveal">
+    <div class="kb"><img src="assets/aerial.jpg" alt="صورة جوية من Bing لساحل منورقة الجنوبي عند الموقع"></div>
+    <div class="lb t"></div><div class="lb b"></div>
+    <div class="label"><p class="cap" style="margin:0 0 4px">الإحداثيات</p><p class="latin" style="color:var(--stone-hi);text-align:right">39.87130 N · 4.11711 E</p><p class="disc">الصورة: Bing Maps</p></div>
+  </div>
+  <div class="grid facts">
+    <div class="card reveal"><p>الجرف</p><p class="num">28 م</p><p>في أول 25 م من الميه. وش حقيقي ينفع يتحفر فيه كذا دور.</p></div>
+    <div class="card reveal"><p>الهضبة</p><p class="num">63–68 م</p><p>فوق، وTalaia de ses Penyes جنبنا على 68 م (menorca.es).</p></div>
+    <div class="card reveal"><p>الأرض</p><p class="num">garrigue</p><p>فاضية. أقرب بيت حوالي 300 م لجوه.</p></div>
+    <div class="card reveal"><p>الجيران</p><p class="num">1 كم</p><p>Cala en Porter، وCales Coves على 3 كم.</p></div>
+  </div>
+
+  <div class="profile reveal" id="profile">
+    <div class="svgwrap">
+      <span class="yl">ارتفاع (م)</span><span class="x0">خط الميه</span><span class="xl">400 م لجوه</span>
+      <svg viewBox="0 0 1160 640" role="img" aria-label="خطوط الارتفاع: منورقة ومالطا بس جوه الشريط من 20 لـ 60 متر">
+        <rect x="60" y="347" width="1040" height="186" fill="#C9A24A" opacity=".10"/>
+        <line x1="60" y1="580" x2="1100" y2="580" stroke="#3A332A" stroke-width="2"/>
+        <line x1="60" y1="347" x2="1100" y2="347" stroke="#C9A24A" stroke-width="1" stroke-dasharray="6 8" opacity=".6"/>
+        <line x1="60" y1="533" x2="1100" y2="533" stroke="#C9A24A" stroke-width="1" stroke-dasharray="6 8" opacity=".6"/>
+        <polyline class="draw" fill="none" stroke="#9C8E78" stroke-width="3" opacity=".6" points="60,580 125,546 190,512 255,508 320,500 450,500 580,512 710,519 840,519 970,493 1100,474"/>
+        <polyline class="draw" fill="none" stroke="#9C8E78" stroke-width="3" opacity=".6" points="60,580 125,580 190,561 255,546 320,538 450,527 580,512 710,493 840,466 970,439 1100,417"/>
+        <polyline class="draw" fill="none" stroke="#9C8E78" stroke-width="3" opacity=".6" points="60,580 125,572 190,565 255,550 320,538 450,531 580,485 710,424 840,371 970,379 1100,420"/>
+        <polyline class="draw" fill="none" stroke="#9C8E78" stroke-width="3" opacity=".6" points="60,580 125,576 190,572 255,576 320,572 450,546 580,527 710,515 840,508 970,512 1100,515"/>
+        <polyline class="draw" fill="none" stroke="#C98B6A" stroke-width="4" points="60,580 125,367 190,211 255,132 320,135 450,94 580,63 710,59 840,67 970,94 1100,120"/>
+        <polyline class="draw" fill="none" stroke="#7FB8B3" stroke-width="5" points="60,580 125,474 190,394 255,405 320,401 450,405 580,390 710,352 840,310 970,284 1100,265"/>
+        <polyline class="draw" fill="none" stroke="#C9A24A" stroke-width="8" points="60,580 125,474 190,420 255,390 320,367 450,341 580,329 710,325 840,322 970,325 1100,333"/>
+        <circle cx="125" cy="474" r="9" fill="#C9A24A"/>
+      </svg>
+    </div>
+    <div class="legend">
+      <p class="cap" style="margin:0">خطوط الارتفاع من خط الميه لجوه</p>
+      <div><i style="background:var(--gold)"></i><p><b style="color:var(--stone-hi);font-weight:500">منورقة</b>: 28 م بعد 25 م، و63 م فوق.</p></div>
+      <div><i style="background:var(--sea-hi)"></i><p><b style="color:var(--stone-hi);font-weight:500">مالطا</b>: 49 م بعد 50 م.</p></div>
+      <div><i style="background:#C98B6A"></i><p><b style="color:var(--stone-hi);font-weight:500">جوزو</b>: 118 م، أعلى من المطلوب.</p></div>
+      <div><i style="background:var(--stone-lo)"></i><p>Cales Coves وGreco ونيوم وعجيبة: تحت 22 م.</p></div>
+      <p class="disc">الشريط الدهبي = 20 لـ 60 م. DEM عالمي (Terrarium، حوالي 30 م)، فالأرقام تقريبية بـ ±5 م.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= 3 ENTER THE CAVE (signature: carved cliff section) ======================= -->
+<section id="carve" data-ch="CLIFF SECTION" aria-label="قطاع في الجرف: السويتات بتتحفر دور ورا دور">
+  <div class="stage" id="stage">
+    <div class="cv-wrap">
+      <div class="cv-panel">
+        <p class="cv-step" id="cvstep">الفصل 3 · قطاع في الجرف</p>
+        <div class="cv-read"><span class="el" id="cvel">+28 م</span><span class="dp" id="cvdp"></span></div>
+        <h3 id="cvt"></h3>
+        <p class="cv-cap" id="cvcap"></p>
+        <div class="cv-chips" id="cvchips" aria-label="السويتات المحفورة"></div>
+        <p class="disc">قطاع توضيحي: الارتفاعات من الـ DEM (±5 م)، والمسافات الأفقية مضغوطة. أرقام السويتات بيانات Demo.</p>
+      </div>
+      <div class="cv-svg"><svg id="cvsvg" viewBox="0 0 1200 900" role="group" aria-label="قطاع رأسي في الجرف من البحر للهضبة"></svg></div>
+    </div>
+    <div class="lb t"></div><div class="lb b"></div>
+    <div class="title-card" id="cvtitle"><p class="cap">الفصل 3 · ادخل المغارة</p><h2>قطاع في الجرف</h2><p class="muted">انزل، والسويتات هتتحفر في الحجر دور ورا دور</p></div>
+  </div>
+</section>
+
+<!-- ======================= 4 HERITAGE ======================= -->
+<section class="chapter" id="heritage" data-ch="HERITAGE">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 4</span><h2>3,000 سنة حفر في نفس الحجر</h2></div>
+  <div class="grid her">
+    <div class="her-img reveal">
+      <img src="assets/cliff_close.jpg" alt="صورة جوية قريبة لوش الجرف عند الموقع">
+      <div class="lb t"></div><div class="lb b"></div>
+    </div>
+    <div>
+      <p class="lead reveal" style="margin-bottom:24px">على بعد 3 كم، في <span class="latin">Cales Coves</span>، الناس حفرت مقابرها في نفس جرف الـ marès من القرن العاشر قبل الميلاد. السويتات مش فكرة غريبة على الجزيرة: هي بتكمّل اللي بيحصل هناك من 3,000 سنة.</p>
+      <div class="grid her-cards">
+        <div class="card reveal"><p class="num">90</p><h3>Cales Coves</h3><p>مقبرة محفورة في الجرف، وعليها 22 نقش روماني.</p></div>
+        <div class="card reveal"><p class="num">2023</p><h3>منورقة التالايوتية</h3><p>تراث عالمي في اليونسكو: أبراج، وطاولات taula، وبيوت.</p></div>
+        <div class="card reveal"><p class="num">~1.5 كم</p><h3>Cova d'en Xoroi</h3><p>مغارة في وش الجرف بقت بار على البحر. أقرب مرجع لفكرتنا.</p></div>
+        <div class="card reveal"><p class="num">2018</p><h3>الحيطان الناشفة</h3><p>بناء الحجر من غير مونة، في اليونسكو. وبوابات Ullastre الخشب.</p></div>
+      </div>
+    </div>
+  </div>
+  <p class="cap reveal" style="margin-top:clamp(36px,6vh,64px)">أفكار ناخدها من التراث</p>
+  <div class="grid ideas">
+    <div class="card reveal"><b>فتحة الكهف</b>واجهة كل سويت فتحة محفورة زي مقابر Cales Coves، والزجاج لجوه.</div>
+    <div class="card reveal"><b>الـ taula</b>طاولة الحجر على شكل T تبقى عمود الاستقبال في البافيليون.</div>
+    <div class="card reveal"><b>الـ hypostyle</b>صالة أعمدة زي Torre d'en Galmés، للسبا اللي على مستوى البحر.</div>
+    <div class="card reveal"><b>الحيطان الناشفة</b>سور الأرض وممر الوصول، وبوابات خشب زيتون.</div>
+    <div class="card reveal"><b>الـ marès</b>محفور في المغارات، ومقطوع بلوكات في البافيليون.</div>
+    <div class="card reveal"><b>Xoroi بالليل</b>بار في وش الجرف وقت الغروب، مشهد الليل في الـ Demo.</div>
+  </div>
+  <p class="disc reveal" style="margin-top:18px">المصادر: illesbalears.travel، whc.unesco.org/en/list/1528، menorcatalayotica.info. الصورة: Bing Maps.</p>
+</section>
+
+<!-- ======================= 5 NATURE ======================= -->
+<section class="chapter" id="nature" data-ch="NATURE">
+  <div class="inner">
+    <div class="chapter-head reveal"><span class="chapter-num" style="border-color:rgba(238,230,214,.3);color:var(--stone)">الفصل 5</span><h2>جزيرة كلها محمية، وده جزء من البيع</h2></div>
+    <div class="grid nat">
+      <div class="card reveal"><p class="num">1993</p><h3>محمية محيط حيوي</h3><p>منورقة كلها محمية في اليونسكو من 1993.</p></div>
+      <div class="card reveal"><p class="num latin" style="text-align:right">ES0000237</p><h3>Natura 2000</h3><p>"Des Canutells a Llucalari" على الساحل ده. الحدود محتاجة تأكيد على الخريطة الرسمية.</p></div>
+      <div class="card reveal"><p class="num">186 كم</p><h3>Camí de Cavalls</h3><p>الـ GR223 بيلف الجزيرة في 20 مرحلة، والموقع بين المرحلة 16 و17.</p></div>
+    </div>
+    <p class="lead reveal" style="margin-top:clamp(28px,5vh,48px);max-width:1100px">الحماية مش بس خطر: دي حاجة البروكر يبيعها. <b style="font-weight:500">مفيش حد هيبني قدامك.</b> في الـ Demo، الممشى يبقى طريق الوصول، والـ garrigue تفضل زي ما هي فوق السويتات.</p>
+    <p class="disc reveal" style="margin-top:12px;color:var(--stone)">للمشروع الحقيقي: قانون السواحل بيمنع البناء في أول 100 م من البحر (BOE مادة 23). عشان كده المشروع خيالي.</p>
+  </div>
+</section>
+
+<!-- ======================= 6 CONCEPTS ======================= -->
+<section class="chapter" id="concepts" data-ch="CONCEPTS">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 6</span><h2>6 مشاهد: الجرف والمغارة والوصول</h2></div>
+  <p class="muted reveal" style="margin-bottom:24px">دوس على أي صورة تفتحها على الشاشة كلها، ومعاها قرارات للفريق. الأسهم للتنقل، و Esc للخروج.</p>
+  <div class="grid gal" id="gal"></div>
+  <p class="disc reveal" style="margin-top:14px">AI concept، للإلهام بس · Magnific GPT 2.5 Flare · مش تصميم نهائي</p>
+</section>
+
+<!-- ======================= 7 3D MODEL (Blender massing on the real DEM, drag to rotate) ======================= -->
+<section class="chapter" id="model3d" data-ch="3D MODEL">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 7</span><h2>المشروع كله في ماكيت واحد</h2></div>
+  <p class="lead reveal" style="max-width:1100px;margin-bottom:clamp(24px,4vh,40px)">ماكيت كتل في Blender على أرض الموقع الحقيقية (DEM حوالي 900 × 740 م). اسحب يمين وشمال عشان تلفّه، أو سيبه يلف لوحده.</p>
+  <div class="tt reveal" id="tt" tabindex="0" role="img" aria-label="ماكيت ثلاثي الأبعاد للمشروع، اسحب للف أو استخدم الأسهم">
+    <img src="assets/model/turn/t00.jpg" alt="" draggable="false">
+    <span class="tt-ve">الارتفاع مضاعف ×2</span>
+    <div class="tt-ui"><button type="button" data-d="1" aria-label="لف يمين">→</button><span class="tt-hint">⟲ اسحب عشان تلف</span><button type="button" data-d="-1" aria-label="لف شمال">←</button></div>
+  </div>
+  <p class="disc reveal" style="margin-top:12px">ماكيت كتل للتوضيح بس، مش تصميم معماري · الارتفاعات مضاعفة ×2 عشان الجرف يبان · مشروع خيالي</p>
+</section>
+
+<!-- ======================= 8 SITE LAYOUT (top view of the same model) ======================= -->
+<section class="chapter" id="layout" data-ch="SITE LAYOUT">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 8</span><h2>كل حاجة فين على الجرف</h2></div>
+  <p class="lead reveal" style="max-width:1100px;margin-bottom:clamp(24px,4vh,40px)">منظر من فوق لنفس الماكيت. الأرقام هي أجزاء المشروع، واللون بيقول أنهي مرحلة. دوس على رقم أو على السطر.</p>
+  <div class="lay">
+    <div class="lay-map reveal" id="layMap">
+      <img src="assets/model/plan.jpg" alt="مخطط عام من فوق للجرف وأجزاء المشروع" loading="lazy" width="1600" height="1387">
+      <span class="lay-tag t-n">الهضبة والـ garrigue</span><span class="lay-tag t-s">البحر المتوسط · الجنوب</span>
+      <div class="lay-scale"><i></i><span>100 م</span></div>
+      <div class="lay-north" title="الشمال">↑</div>
+    </div>
+    <ol class="lay-list" id="layList"></ol>
+  </div>
+  <p class="disc reveal" style="margin-top:12px">المواقع على ماكيت الكتل، تقريبية · مشروع خيالي</p>
+</section>
+
+<!-- ======================= 9 PHASES ======================= -->
+<section class="chapter" id="phases" data-ch="PHASES">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 9</span><h2>أربع مراحل، من البير لآخر سويت</h2></div>
+  <p class="lead reveal" style="max-width:1100px;margin-bottom:clamp(24px,4vh,40px)">كل مرحلة بتفتح حاجة تتباع وتتعاش لوحدها، والمغارة بتيجي بدري لأنها هي الحكاية.</p>
+  <div class="ph reveal" id="phList"></div>
+  <p class="disc reveal" style="margin-top:12px">مراحل وتواريخ تخيلية للتوضيح بس · مشروع خيالي</p>
+</section>
+
+<!-- ======================= 10 STORYBOARD ======================= -->
+<section class="chapter" id="storyboard" data-ch="STORYBOARD">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 10</span><h2>رحلة المشتري في 6 لقطات</h2></div>
+  <div class="grid sb">
+    <figure class="reveal"><div class="sbimg"><img src="assets/aerial.jpg" alt="منظر جوي للساحل" loading="lazy"></div><figcaption><b>1 ·</b> وصول من البحر لحد الجرف <span class="src">Bing Maps</span></figcaption></figure>
+    <figure class="reveal"><div class="sbimg"><img src="assets/cliff_close.jpg" alt="لقطة قريبة للجرف" loading="lazy"></div><figcaption><b>2 ·</b> وش الجرف وفتحات السويتات <span class="src">Bing Maps</span></figcaption></figure>
+    <figure class="reveal"><div class="sbimg"><img src="assets/c2.jpg" alt="كونسبت جوه السويت" loading="lazy"></div><figcaption><b>3 ·</b> جوه السويت، نور الميه <span class="src">AI concept</span></figcaption></figure>
+    <figure class="reveal"><div class="sbimg"><img src="assets/c3.jpg" alt="كونسبت حمام المغارة" loading="lazy"></div><figcaption><b>4 ·</b> نزول لحمام المغارة <span class="src">AI concept</span></figcaption></figure>
+    <figure class="reveal"><div class="sbimg"><img src="assets/c5.jpg" alt="كونسبت الجرف بالليل" loading="lazy"></div><figcaption><b>5 ·</b> من الغروب لليل <span class="src">AI concept</span></figcaption></figure>
+    <figure class="reveal"><div class="sbimg"><img src="assets/c4.jpg" alt="كونسبت بافيليون الوصول" loading="lazy"></div><figcaption><b>6 ·</b> اختيار السويت في البافيليون <span class="src">AI concept</span></figcaption></figure>
+  </div>
+  <p class="muted reveal" style="margin-top:20px">البروكر بيمشي المشتري من البحر للجرف، لجوه السويت، وبعدين المغارة، وبعدين الليل. اختيار الوحدة في الآخر فوق، في البافيليون.</p>
+</section>
+
+<!-- ======================= 11 ROADMAP ======================= -->
+<section class="chapter" id="roadmap" data-ch="ROADMAP">
+  <div class="chapter-head reveal"><span class="chapter-num">الفصل 11</span><h2>من الجرف الحقيقي لـ Demo على UE5</h2></div>
+  <div class="road">
+    <div class="step reveal"><span class="n">1</span><h3>الموقع</h3><p>DEM وصور Bing للجرف، أرض الموقع في Blender، تصدير cm لـ UE5</p><span class="w">أسبوع</span></div>
+    <div class="step reveal"><span class="n">2</span><h3>الحفر</h3><p>وش الجرف، فتحات السويتات، المغارة على مستوى البحر</p><span class="w">أسبوعين</span></div>
+    <div class="step reveal"><span class="n">3</span><h3>الخامات</h3><p>marès محفور ومقطوع، ميه وانعكاسها على سقف المغارة</p><span class="w">أسبوعين</span></div>
+    <div class="step reveal"><span class="n">4</span><h3>النور</h3><p>نهار، غروب، ليل، وانتقال بينهم في نفس المشهد</p><span class="w">أسبوع</span></div>
+    <div class="step reveal"><span class="n">5</span><h3>البيع</h3><p>اختيار السويت وحالته، جولة جوه، الممشى والمعالم حوالين</p><span class="w">أسبوعين</span></div>
+    <div class="step reveal"><span class="n">6</span><h3>التجربة</h3><p>عرض على بروكرز في بالما وماهون، وتعديل</p><span class="w">أسبوع</span></div>
+  </div>
+  <p class="disc reveal" style="margin-top:14px">المدة تقدير بس، حوالي 9 أسابيع.</p>
+</section>
+
+<!-- ======================= 9 TL;DR ======================= -->
+<section class="chapter" id="tldr" data-ch="TL;DR">
+  <div class="kb"><img src="assets/c5.jpg" alt="" loading="lazy"></div>
+  <div class="lb t"></div><div class="lb b"></div>
+  <div class="inner">
+    <p class="cap">TL;DR · النهاية</p>
+    <h2><span class="latin">Marès Grotto Suites</span>، منورقة</h2>
+    <div class="tl">
+      <div><b>السوق</b><p>إسبانيا 3.65، والبليار 3.80. أول دولة فيها جرف مغارات.</p></div>
+      <div><b>الموقع</b><p><span class="latin">39.87130 N, 4.11711 E</span>، جرف marès من 28 لـ 68 م.</p></div>
+      <div><b>الحكاية</b><p>90 مقبرة محفورة في Cales Coves، ومنورقة التالايوتية في اليونسكو.</p></div>
+      <div><b>الطبيعة</b><p>محمية محيط حيوي وNatura 2000 وممشى GR223.</p></div>
+      <div><b>اللي جاي</b><p>الـ Demo على UE5، حوالي 9 أسابيع.</p></div>
+    </div>
+    <p class="endnote">مشروع خيالي للعرض بس، على جرف حقيقي · صور الكونسبت AI concept، للإلهام بس · الصور الجوية: Bing Maps</p>
+  </div>
+</section>
+
+<!-- ======================= VIEWER ======================= -->
+<div id="viewer" role="dialog" aria-modal="true" aria-label="عارض الكونسبت">
+  <div class="vimg"><img id="vimg" alt=""></div>
+  <div class="vside">
+    <p class="cap" id="vcap" style="margin:0"></p>
+    <h2 id="vtitle"></h2>
+    <p id="vwhat"></p>
+    <p class="src" id="vsrc"></p>
+    <div class="decide"><p class="t">قرارات للفريق</p><div id="vq" style="display:grid;gap:6px"></div><p class="muted" style="font-size:14px">لكل حاجة: نسيبها، نغيرها، ولا نشيلها؟</p></div>
+    <p class="disc">AI concept، للإلهام بس · Magnific GPT 2.5 Flare</p>
+    <div class="nav"><button id="vprev">→ اللي قبلها</button><button id="vnext">اللي بعدها ←</button><button id="vclose">إغلاق (Esc)</button></div>
+    <p class="count" id="vcount"></p>
+  </div>
+</div>
+
+<!-- ======================= SUITE CARD ======================= -->
+<div id="ucard" role="dialog" aria-modal="true" aria-labelledby="ucn">
+  <div class="box">
+    <span class="demo">بيانات Demo · مشروع خيالي</span>
+    <h3 id="ucn"></h3>
+    <dl><dt>النوع</dt><dd id="uct"></dd><dt>المساحة</dt><dd id="uca"></dd><dt>المستوى</dt><dd id="ucl"></dd><dt>المنظر</dt><dd id="ucv"></dd></dl>
+    <button id="ucx">إغلاق (Esc)</button>
+  </div>
+</div>
+
+<script>
+/* ---------- data ---------- */
+const RANK=[["قبرص",4.00,"✗ الجرف واطي أو محمي",""],["السعودية",3.80,"✗ ساحل مسطح",""],["الإمارات",3.75,"✗ مفيش جرف جيري",""],["إسبانيا",3.65,"✓ منورقة","pass"],["مصر",3.50,"✗ عجيبة 9 م بس",""],["مالطا",3.05,"✓ الاحتياطي","alt"],["اليونان",3.05,"",""],["كرواتيا",2.75,"",""],["تركيا",2.70,"",""],["الأردن",2.60,"",""],["عُمان",2.35,"",""]];
+const C=[
+ {c:"C1",t:"وش الجرف بالنهار",w:"سويتات قليلة محفورة في جرف marès على ارتفاع 40 م، فتحات غويطة وتراسات مقطوعة في الحجر، والبحر الفيروزي تحت.",s:"الأصل: فتحات مقابر Cales Coves المحفورة في نفس الحجر من 3,000 سنة.",q:["كام سويت يبانوا في الوش، وعلى كام دور؟","إطار برونز رفيع ولا فتحة صخر من غير إطار؟","التراسات: نسيبها ولا نشيلها عشان الجرف يفضل نضيف؟"]},
+ {c:"C2",t:"جوه السويت",w:"سقف وحيطان محفورة بالإزميل، وانعكاس الميه بيترقص على السقف، وفتحة واسعة على البحر.",s:"الأصل: الحفر اليدوي في الـ marès، وCova d'en Xoroi في وش الجرف.",q:["تشطيب الحجر: خشن بأثر الإزميل ولا ناعم؟","عرض الفتحة: بانوراما كاملة ولا فتحة أضيق للخصوصية؟","الفرش والألوان: كتان فاتح ولا خشب أغمق؟"]},
+ {c:"C3",t:"حمام المغارة",w:"مغارة على مستوى البحر بقت حمام سباحة، والشمس داخلة من تحت القوس ومنورة الميه والسقف.",s:"الأصل: مغارات البحر في الساحل الجنوبي، جوه محمية الطبيعة.",q:["ميه البحر نفسها ولا حمام مقفول جوه المغارة؟","النزول: سلم محفور في الصخر ولا أسانسير جوه الجرف؟","سرير شمس واحد ولا مساحة لأكتر من ضيف؟"]},
+ {c:"C4",t:"بافيليون الوصول",w:"مبنى واطي فوق الهضبة من حيطان حجر ناشف وجير أبيض، وبوابة خشب زيتون، وفتحة على الأفق.",s:"الأصل: حيطان الحجر الناشف (اليونسكو 2018) وبوابات Ullastre وأعمدة الـ taula.",q:["السقف الأخضر: نسيبه ولا سقف حجر؟","نضيف عمود taula في الاستقبال؟","الارتفاع: دور واحد واطي زي الصورة ولا أعلى؟"]},
+ {c:"C5",t:"الجرف بالليل",w:"نفس الجرف وقت الـ blue hour، الفتحات منورة دهبي، والشموع على التراسات، وانعكاس النور على البحر الغامق.",s:"الأصل: غروب Cova d'en Xoroi، أشهر مشهد ليل على جرف في الجزيرة.",q:["لون النور: دهبي دافي ولا أبيض أهدى؟","كل الفتحات منورة ولا جزء بس عشان يبان حقيقي؟","شموع على التراسات: نسيبها ولا نشيلها؟"]},
+ {c:"C6",t:"المغارة بالليل",w:"حمام المغارة منور من تحت الميه، وانعكاس أخضر أزرق على السقف المحفور، وشموع على حافة الحجر.",s:"الأصل: الضوء جوه مغارات البحر، وصالات الأعمدة في Torre d'en Galmés.",q:["لون نور الميه: أخضر أزرق زي الصورة ولا أدفى؟","شموع حقيقية ولا نور مدفون في الحجر؟","المود ولا الأمان: محتاجين درابزين على الحافة؟"]}
+];
+
+/* ---------- ranking ---------- */
+const rank=document.getElementById('rank');
+rank.innerHTML=RANK.map(r=>`<div class="rk ${r[3]}"><span>${r[0]}</span><span class="bar"><i style="--w:${(r[1]/5*100).toFixed(1)}%"></i></span><span class="sc">${r[1].toFixed(2)}</span><span class="g">${r[2]}</span></div>`).join('');
+
+/* ---------- gallery + viewer ---------- */
+const gal=document.getElementById('gal');
+gal.innerHTML=C.map((x,i)=>`<button class="reveal" data-i="${i}" aria-label="افتح ${x.t}"><img src="assets/c${i+1}.jpg" alt="كونسبت ${x.c}: ${x.t}" loading="lazy"><span class="tag"><small class="latin">${x.c}</small>${x.t}</span></button>`).join('');
+const V=document.getElementById('viewer');let vi=0,lastFocus=null;
+function show(i){vi=(i+C.length)%C.length;const x=C[vi];
+  const im=document.getElementById('vimg');im.src=`assets/c${vi+1}.jpg`;im.alt=`كونسبت ${x.c}: ${x.t}`;
+  document.getElementById('vcap').innerHTML=`<span class="latin">${x.c}</span> · كونسبت ${vi+1} من 6`;
+  document.getElementById('vtitle').textContent=x.t;document.getElementById('vwhat').textContent=x.w;document.getElementById('vsrc').textContent=x.s;
+  document.getElementById('vq').innerHTML=x.q.map((q,n)=>`<p>${n+1}. ${q}</p>`).join('');
+  document.getElementById('vcount').textContent=`${vi+1} / ${C.length}`;V.scrollTop=0;}
+const sw=v=>{const s=document.getElementById('vancore-switcher');if(s)s.style.display=v?'':'none';};
+function openV(i){lastFocus=document.activeElement;show(i);V.classList.add('open');sw(0);document.body.style.overflow='hidden';V.scrollTop=0;document.getElementById('vclose').focus({preventScroll:true});}
+function closeV(){V.classList.remove('open');sw(1);document.body.style.overflow='';lastFocus&&lastFocus.focus();}
+gal.addEventListener('click',e=>{const b=e.target.closest('button');if(b)openV(+b.dataset.i);});
+document.getElementById('vnext').onclick=()=>show(vi+1);
+document.getElementById('vprev').onclick=()=>show(vi-1);
+document.getElementById('vclose').onclick=closeV;
+V.addEventListener('click',e=>{if(e.target===V||e.target.classList.contains('vimg'))closeV();});
+addEventListener('keydown',e=>{if(!V.classList.contains('open'))return;
+  if(e.key==='Escape')closeV();else if(e.key==='ArrowLeft'){show(vi+1);e.preventDefault();}else if(e.key==='ArrowRight'){show(vi-1);e.preventDefault();}});
+let tx0=null;V.addEventListener('touchstart',e=>{tx0=e.touches[0].clientX},{passive:true});
+V.addEventListener('touchend',e=>{if(tx0==null)return;const dx=e.changedTouches[0].clientX-tx0;if(Math.abs(dx)>60)show(vi+(dx>0?1:-1));tx0=null;});
+
+/* ---------- reveal on scroll ---------- */
+const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');io.unobserve(en.target);}}),{threshold:.15});
+document.querySelectorAll('.reveal,#rank,#profile').forEach(el=>io.observe(el));
+
+/* ---------- the cave: carved cliff section ---------- */
+const carve=document.getElementById('carve'),stage=document.getElementById('stage'),svg=document.getElementById('cvsvg');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+// section frame in metres: x = metres inland from the water line, h = metres above sea
+const VB={W:1200,H:900,x0:-30,x1:230,h0:-12,h1:76};
+const X=m=>+((m-VB.x0)*VB.W/(VB.x1-VB.x0)).toFixed(1),Y=h=>+((VB.h1-h)*VB.H/(VB.h1-VB.h0)).toFixed(1);
+// cliff: notch at the waterline, sheer face to +28 m, slope to the plateau at 63-66 m
+const PROF=[[-3,-12],[-3,-1],[1,1],[0,4],[2,28],[14,30],[26,36],[40,43],[58,50],[80,56],[105,60],[135,63],[170,65],[230,66]];
+const FACE=PROF.slice(3);
+function invG(h){for(let i=0;i<FACE.length-1;i++){const a=FACE[i],b=FACE[i+1];if(h>=a[1]&&h<=b[1])return a[0]+(h-a[1])/(b[1]-a[1])*(b[0]-a[0]);}return FACE[FACE.length-1][0];}
+const pts=a=>a.map(p=>X(p[0])+','+Y(p[1])).join(' ');
+const rr=(x0,h0,x1,h1)=>`x="${X(x0)}" y="${Y(h1)}" width="${(X(x1)-X(x0)).toFixed(1)}" height="${(Y(h0)-Y(h1)).toFixed(1)}"`;
+const PAV=65,SH={x0:140,x1:151,top:PAV,bot:.3},HH=5,DEP=20,CUT='#15120e';
+const LV=[{id:'L1',f:48,k:3},{id:'L2',f:36,k:4},{id:'L3',f:21,k:5},{id:'L4',f:10,k:6}].map(l=>{
+  l.xf=invG(l.f+HH);l.xb=l.xf+DEP;l.xt=invG(l.f);
+  l.poly=[[l.xt,l.f],[l.xf,l.f],[l.xf,l.f+HH],...FACE.filter(p=>p[0]<l.xf&&p[0]>l.xt).reverse()];return l;});
+const iso=s=>String(s).replace(/([+±]\d+|\d+°)/g,'\u2066$1\u2069'); // keep +48 / ±0 in order inside Arabic text
+const U={
+ pav:{n:'بافيليون Talaia',t:'استقبال ولاونج ومطعم صغير',a:'420 م²',l:'+65 م · فوق الهضبة',v:'الأفق والـ garrigue، 360°',c:'البافيليون +65'},
+ L1:{n:'سويت Penyes',t:'سويت بغرفتين وتراس مقطوع في الحجر',a:'140 م² + تراس 60 م²',l:'+48 م · 3 سويتات في الدور',v:'البحر من فوق، 180°',c:'سويت +48'},
+ L2:{n:'سويت Marès',t:'سويت بغرفة نوم وتراس',a:'95 م² + تراس 30 م²',l:'+36 م · 4 سويتات في الدور',v:'البحر، وCala en Porter ناحية الشرق',c:'سويت +36'},
+ L3:{n:'سويت Xoroi',t:'سويت بغرفة نوم ولوجيا محفورة',a:'85 م² + لوجيا 20 م²',l:'+21 م · 4 سويتات في الدور',v:'البحر مباشرة، 21 م تحت',c:'سويت +21'},
+ L4:{n:'سويت Ona',t:'استوديو كبير ولوجيا على الموج',a:'70 م² + لوجيا 18 م²',l:'+10 م · 3 سويتات في الدور',v:'الموج على بعد 10 م',c:'سويت +10'},
+ grotto:{n:'حمام المغارة',t:'حمام ميه بحر وسبا',a:'ميه 180 م² + سبا 120 م²',l:'±0 م · مستوى البحر',v:'قوس المغارة على البحر المفتوح',c:'المغارة ±0'}
+};
+const STEPS=[
+ ['الجرف زي ما هو','وش marès طالع 28 م من البحر، والهضبة فوق على 63–68 م. الخطوط هي طبقات الحجر.',28],
+ ['البافيليون','فوق الهضبة على +65 م: حيطان حجر ناشف، وده المبنى الوحيد اللي بيبان من البر.',PAV],
+ ['البير والسلم','من البافيليون بنحفر بير الأسانسير والسلم لتحت، 65 م لحد مستوى البحر.',null],
+ ['الدور +48','ممر من البير، بعده السويت، وفي الآخر التراس بيفتح على البحر.',48],
+ ['الدور +36','سويت بغرفة نوم، وتراسه مقطوع في المنحدر.',36],
+ ['الدور +21','جوه الوش العمودي: لوجيا محفورة بدل التراس، والبحر 21 م تحت.',21],
+ ['الدور +10','أقرب سويت للموج، والرذاذ بيوصل للوجيا.',10],
+ ['المغارة','آخر حاجة: المغارة على مستوى البحر بتتحفر وتتملي ميه. ده حمام السباحة.',0]];
+
+/* draw */
+let s=`<defs>
+<linearGradient id="gRock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CBB89A"/><stop offset=".6" stop-color="#AE9875"/><stop offset="1" stop-color="#76664e"/></linearGradient>
+<linearGradient id="gSea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f6f69"/><stop offset="1" stop-color="#062422"/></linearGradient>
+<linearGradient id="gLit" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#E0B962" stop-opacity=".8"/><stop offset="1" stop-color="#3a2c17"/></linearGradient>
+<clipPath id="cRock"><polygon points="${pts([...PROF,[230,-12]])}"/></clipPath></defs>`;
+s+=`<rect ${rr(-30,-12,6,0)} fill="url(#gSea)"/>`;
+// level guides + labels on the sea side
+[[PAV,'+65'],[48,'+48'],[36,'+36'],[28,'+28'],[21,'+21'],[10,'+10'],[0,'±0']].forEach(([h,t])=>{
+  s+=`<line x1="${X(-5)}" x2="${X(Math.min(invG(h),150))}" y1="${Y(h)}" y2="${Y(h)}" stroke="#C9A24A" stroke-opacity=".22" stroke-dasharray="4 7"/>`;
+  s+=`<text class="lvl" data-h="${h}" x="${X(-13.5)}" y="${Y(h)+7}">${t}</text>`;});
+s+=`<polygon points="${pts([...PROF,[230,-12]])}" fill="url(#gRock)"/>`;
+// marès strata: soft bands + wavy bedding lines
+let st='';for(let h=-11,i=0;h<67;h+=2.3,i++){let d='';for(let x=-5;x<=232;x+=8){const y=h+.45*Math.sin(x*.06+i*1.7)+.25*Math.sin(x*.21+i);d+=(d?' L':'M')+X(x)+' '+Y(y);}
+  if(i%2)st+=`<path d="${d} L${X(232)} ${Y(h+2.3)} L${X(-5)} ${Y(h+2.3)} Z" fill="#000" fill-opacity=".045"/>`;
+  st+=`<path d="${d}" fill="none" stroke="#5f5240" stroke-opacity="${i%3?.3:.55}" stroke-width="${i%3?1:1.8}"/>`;}
+s+=`<g clip-path="url(#cRock)">${st}</g>`;
+// garrigue on the slope and plateau
+let gg='';for(let x=18;x<228;x+=5.5){if(x>128&&x<184)continue;const y=(()=>{for(let i=0;i<FACE.length-1;i++){const a=FACE[i],b=FACE[i+1];if(x>=a[0]&&x<=b[0])return a[1]+(x-a[0])/(b[0]-a[0])*(b[1]-a[1]);}return 66;})();
+  gg+=`<ellipse cx="${X(x+Math.sin(x)*1.5)}" cy="${Y(y)-3}" rx="${7+4*Math.abs(Math.sin(x*1.3))}" ry="5" fill="#5f6b3f" fill-opacity=".85"/>`;}
+s+=gg;
+s+=`<path d="M${X(-30)} ${Y(0)} ${Array.from({length:14},(_,i)=>`Q${X(-28+i*2.1)} ${Y(.5)} ${X(-27+i*2.1)} ${Y(0)}`).join(' ')}" fill="none" stroke="#7FB8B3" stroke-width="2" stroke-opacity=".8"/>`;
+// shaft + stair (carved top to bottom)
+let zz=[];for(let h=SH.top,i=0;h>SH.bot;h-=3.2,i++)zz.push([i%2?150:145,h]);zz.push([zz.length%2?150:145,SH.bot]);
+s+=`<rect id="sh" x="${X(SH.x0)}" y="${Y(SH.top)}" width="${(X(SH.x1)-X(SH.x0)).toFixed(1)}" height="0" fill="${CUT}"/>`;
+s+=`<polyline id="stair" points="${pts(zz)}" fill="none" stroke="#C9A24A" stroke-opacity=".75" stroke-width="1.6"/>`;
+s+=`<line id="cable" x1="${X(141.6)}" x2="${X(141.6)}" y1="${Y(SH.top)}" y2="${Y(SH.top)}" stroke="#9C8E78" stroke-width="1"/>`;
+// suite levels
+LV.forEach(l=>{s+=`<g class="u off" data-u="${l.id}" role="button" aria-label="${U[l.id].n}، ${U[l.id].l}">
+ <rect class="hit" ${rr(l.xt-3,l.f-2.5,l.xb+2,l.f+HH+2.5)} fill="transparent"/>
+ <rect class="tn" x="${X(SH.x0)}" y="${Y(l.f+2.8)}" width="0" height="${(Y(l.f)-Y(l.f+2.8)).toFixed(1)}" fill="${CUT}"/>
+ <polygon class="tr" points="${pts(l.poly)}" fill="${CUT}" opacity="0"/>
+ <rect class="su" x="${X(l.xb)}" y="${Y(l.f+HH)}" width="0" height="${(Y(l.f)-Y(l.f+HH)).toFixed(1)}" fill="${CUT}"/>
+ <g class="fx" opacity="0"><rect ${rr(l.xf+4,l.f,l.xb,l.f+HH)} fill="url(#gLit)"/><rect ${rr(l.xb-7,l.f,l.xb-2,l.f+.7)} fill="#EEE6D6" fill-opacity=".7"/>
+  <line x1="${X(l.xf+4)}" x2="${X(l.xf+4)}" y1="${Y(l.f)}" y2="${Y(l.f+HH)}" stroke="#C9A24A" stroke-width="2"/>
+  <line x1="${X(l.xt)}" x2="${X(l.xt)}" y1="${Y(l.f)}" y2="${Y(l.f+1.1)}" stroke="#EEE6D6" stroke-width="2"/><line x1="${X(l.xt)}" x2="${X(l.xf+4)}" y1="${Y(l.f+1.1)}" y2="${Y(l.f+1.1)}" stroke="#EEE6D6" stroke-width="1.5"/>
+  <line x1="${X(l.xt)}" x2="${X(l.xb)}" y1="${Y(l.f)}" y2="${Y(l.f)}" stroke="#C9A24A" stroke-width="2"/></g>
+ <rect class="ring" ${rr(l.xt-1.5,l.f-1,l.xb+1,l.f+HH+1)}/></g>`;});
+// grotto pool at sea level
+const GA=`M${X(-2)} ${Y(0)} C${X(-2)} ${Y(4.8)} ${X(4)} ${Y(6.6)} ${X(14)} ${Y(6.6)} S${X(38)} ${Y(5.8)} ${X(42)} ${Y(2.8)} L${X(42)} ${Y(0)} Z`;
+s+=`<g class="u off" data-u="grotto" role="button" aria-label="${U.grotto.n}، ${U.grotto.l}">
+ <rect class="hit" ${rr(-4,-3.5,44,7)} fill="transparent"/>
+ <rect class="tn" x="${X(SH.x0)}" y="${Y(SH.bot+2.8)}" width="0" height="${(Y(SH.bot)-Y(SH.bot+2.8)).toFixed(1)}" fill="${CUT}"/>
+ <path class="ga" d="${GA}" fill="${CUT}" opacity="0"/>
+ <rect class="gw" x="${X(-3)}" y="${Y(-2.5)}" width="${(X(42)-X(-3)).toFixed(1)}" height="0" fill="#1f6f69"/>
+ <g class="fx" opacity="0"><path d="M${X(6)} ${Y(5.6)} Q${X(12)} ${Y(6.1)} ${X(18)} ${Y(5.7)} T${X(30)} ${Y(5.4)}" fill="none" stroke="#7FB8B3" stroke-width="2" stroke-dasharray="6 9"/>
+  <path d="M${X(9)} ${Y(4.9)} Q${X(16)} ${Y(5.4)} ${X(22)} ${Y(5)} T${X(34)} ${Y(4.4)}" fill="none" stroke="#7FB8B3" stroke-opacity=".6" stroke-width="1.5" stroke-dasharray="4 10"/>
+  <line x1="${X(-2)}" x2="${X(42)}" y1="${Y(0)}" y2="${Y(0)}" stroke="#7FB8B3" stroke-width="2"/></g>
+ <path class="ring" d="${GA}"/></g>`;
+// arrival pavilion on the plateau
+s+=`<g id="pv" class="u off" data-u="pav" role="button" aria-label="${U.pav.n}، ${U.pav.l}" opacity="0">
+ <rect class="hit" ${rr(129,62,183,72)} fill="transparent"/>
+ <rect ${rr(133,62.6,179,PAV)} fill="#9C8E78"/><rect ${rr(136,PAV,176,69.6)} fill="#EEE6D6"/>
+ <rect ${rr(149,PAV+.4,167,69.2)} fill="#0F4C4A" stroke="#C9A24A" stroke-width="1.5"/><rect ${rr(131,69.6,181,70.4)} fill="#CBB89A"/>
+ <rect ${rr(156.5,PAV,159.5,68.2)} fill="#CBB89A"/><rect ${rr(154.5,68.2,161.5,68.8)} fill="#CBB89A"/>
+ <rect class="ring" ${rr(130,62.2,182,71)}/></g>`;
+s+=`<rect id="cab" x="${X(140.5)}" y="${Y(PAV)}" width="${(X(142.7)-X(140.5)).toFixed(1)}" height="${(Y(0)-Y(2.6)).toFixed(1)}" fill="#C9A24A" opacity="0"/>`;
+s+=`<line id="edge" stroke="#F2D58A" stroke-width="4" stroke-linecap="round" opacity="0"/>`;
+svg.innerHTML=s;
+
+/* behaviour */
+const $=q=>svg.querySelector(q),units={};svg.querySelectorAll('.u').forEach(g=>units[g.dataset.u]=g);
+const chips=document.getElementById('cvchips');
+chips.innerHTML=Object.keys(U).map(k=>`<button data-u="${k}" disabled title="لسه ما اتحفرش">${iso(U[k].c)}</button>`).join('');
+const sh=$('#sh'),stair=$('#stair'),cable=$('#cable'),cab=$('#cab'),edge=$('#edge'),pv=$('#pv'),lbls=[...svg.querySelectorAll('.lvl')];
+const stairLen=stair.getTotalLength();stair.style.strokeDasharray=stairLen;
+const cl=v=>Math.min(1,Math.max(0,v)),P=(t,k)=>cl((t-k)/.9); // each step finishes at 90% of its scroll
+function setOn(k,on){const g=units[k];if(g.classList.contains('off')!==on)return;g.classList.toggle('off',!on);g.setAttribute('tabindex',on?'0':'-1');
+  const b=chips.querySelector(`[data-u="${k}"]`);b.disabled=!on;b.title=on?'افتح البيانات':'لسه ما اتحفرش';}
+Object.keys(U).forEach(k=>units[k].setAttribute('tabindex','-1'));
+function setEdge(x1,h1,x2,h2,on){edge.setAttribute('opacity',on?1:0);if(on){edge.setAttribute('x1',X(x1));edge.setAttribute('y1',Y(h1));edge.setAttribute('x2',X(x2));edge.setAttribute('y2',Y(h2));}}
+function fitView(){const m=innerWidth<820;svg.setAttribute('viewBox',m?`${X(-14)} 0 ${(X(184)-X(-14)).toFixed(0)} 900`:'0 0 1200 900');}
+const N=8;let lastIdx=-1;
+function carveT(){const r=carve.getBoundingClientRect();const span=carve.offsetHeight-innerHeight;return Math.min(N,cl(-r.top/span)/.94*N);}
+function render(t){
+  let edgeOn=false;
+  const ep=P(t,1);pv.setAttribute('opacity',ep.toFixed(3));pv.setAttribute('transform',`translate(0 ${((1-ep)*30).toFixed(1)})`);setOn('pav',ep>=1);
+  const es=P(t,2),shH=(Y(SH.bot)-Y(SH.top))*es;sh.setAttribute('height',shH.toFixed(1));stair.style.strokeDashoffset=stairLen*(1-es);
+  cable.setAttribute('y2',(Y(SH.top)+shH).toFixed(1));
+  if(es>0&&es<1){const h=SH.top-(SH.top-SH.bot)*es;setEdge(SH.x0,h,SH.x1,h,1);edgeOn=true;}
+  LV.forEach(l=>{const g=units[l.id],e=P(t,l.k),a=cl(e/.35),b=cl((e-.35)/.45),c=cl((e-.8)/.2);
+    const wt=(X(SH.x0)-X(l.xb))*a,ws=(X(l.xb)-X(l.xf))*b;
+    const tn=g.querySelector('.tn'),su=g.querySelector('.su');
+    tn.setAttribute('x',(X(SH.x0)-wt).toFixed(1));tn.setAttribute('width',wt.toFixed(1));
+    su.setAttribute('x',(X(l.xb)-ws).toFixed(1));su.setAttribute('width',ws.toFixed(1));
+    g.querySelector('.tr').setAttribute('opacity',c.toFixed(3));g.querySelector('.fx').setAttribute('opacity',c.toFixed(3));
+    if(e>0&&e<.8&&!edgeOn){const fx=a<1?SH.x0-(SH.x0-l.xb)*a:l.xb-(l.xb-l.xf)*b;setEdge(fx,l.f,fx,l.f+(a<1?2.8:HH),1);edgeOn=true;}
+    setOn(l.id,e>=1);});
+  const g=units.grotto,e=P(t,7),a=cl(e/.35),b=cl((e-.35)/.4),w=cl((e-.75)/.25);
+  const wt=(X(SH.x0)-X(42))*a,tn=g.querySelector('.tn');tn.setAttribute('x',(X(SH.x0)-wt).toFixed(1));tn.setAttribute('width',wt.toFixed(1));
+  g.querySelector('.ga').setAttribute('opacity',b.toFixed(3));
+  const wh=(Y(-2.5)-Y(0))*w,gw=g.querySelector('.gw');gw.setAttribute('y',(Y(-2.5)-wh).toFixed(1));gw.setAttribute('height',wh.toFixed(1));
+  g.querySelector('.fx').setAttribute('opacity',w.toFixed(3));
+  if(e>0&&e<.75&&!edgeOn){const fx=a<1?SH.x0-(SH.x0-42)*a:42-44*b;setEdge(fx,SH.bot,fx,a<1?SH.bot+2.8:6,1);edgeOn=true;}
+  setOn('grotto',e>=1);
+  if(!edgeOn)setEdge(0,0,0,0,0);
+  // readout + lift cab
+  const idx=Math.min(N-1,Math.floor(t)),loc=t-idx;
+  let el=STEPS[idx][2];if(el===null)el=SH.top-(SH.top-SH.bot)*cl(loc/.9);
+  const elR=Math.round(el);
+  document.getElementById('cvel').textContent=iso((elR>0?'+':'±')+elR)+' م';
+  document.getElementById('cvdp').textContent=idx<2?(idx?'سطح الهضبة':'من سطح البحر'):`${Math.round(PAV-el)} م تحت البافيليون`;
+  lbls.forEach(x=>x.classList.toggle('on',Math.abs(+x.dataset.h-el)<.6||(+x.dataset.h===PAV&&idx===1)));
+  const cabH=idx<3?SH.top:[48,36,21,10,SH.bot][Math.min(idx-3,4)];
+  cab.setAttribute('opacity',t>=3?1:0);cab.setAttribute('y',(Y(cabH)-(Y(0)-Y(2.6))).toFixed(1));
+  if(idx!==lastIdx){lastIdx=idx;document.getElementById('cvstep').textContent=`الفصل 3 · قطاع في الجرف · ${idx+1} من ${N}`;
+    document.getElementById('cvt').textContent=iso(STEPS[idx][0]);document.getElementById('cvcap').textContent=iso(STEPS[idx][1]);}
+}
+function update(){
+  const r=carve.getBoundingClientRect();
+  const enter=cl((innerHeight-r.top)/innerHeight),exit=cl(r.bottom/innerHeight);
+  stage.style.setProperty('--bar',((innerWidth<820?6:11)*Math.min(enter,exit)).toFixed(2)+'vh');
+  const t=carveT();render(t);
+  document.getElementById('cvtitle').classList.toggle('on',t<.5&&r.top<innerHeight*.5);
+  document.getElementById('tcc').textContent=chapterName();
+}
+function chapterName(){let name='OPENING';document.querySelectorAll('[data-ch]').forEach(s=>{if(s.getBoundingClientRect().top<innerHeight*.5)name=s.dataset.ch;});return name;}
+// anchors for ?at=carve-<step>: each step fully carved
+for(let k=0;k<N;k++){const a=document.createElement('span');a.className='cv-anchor';a.id='carve-'+k;a.style.top=((k+.95)/N*.94*520).toFixed(2)+'vh';carve.prepend(a);}
+
+/* suite card */
+const UC=document.getElementById('ucard');let ucLast=null;
+function openU(k){const u=U[k];if(!u)return;ucLast=document.activeElement;
+  document.getElementById('ucn').textContent=u.n;document.getElementById('uct').textContent=u.t;document.getElementById('uca').textContent=u.a;
+  document.getElementById('ucl').textContent=iso(u.l);document.getElementById('ucv').textContent=iso(u.v);
+  UC.classList.add('open');sw(0);document.getElementById('ucx').focus({preventScroll:true});}
+function closeU(){if(!UC.classList.contains('open'))return;UC.classList.remove('open');sw(1);if(ucLast&&ucLast.focus)ucLast.focus({preventScroll:true});}
+svg.addEventListener('click',e=>{const g=e.target.closest('.u');if(g&&!g.classList.contains('off'))openU(g.dataset.u);});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.u');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openU(g.dataset.u);}});
+chips.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)openU(b.dataset.u);});
+document.getElementById('ucx').onclick=closeU;
+UC.addEventListener('click',e=>{if(e.target===UC)closeU();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&UC.classList.contains('open')){closeU();e.preventDefault();}
+  if(e.key==='Tab'&&UC.classList.contains('open')){e.preventDefault();document.getElementById('ucx').focus();}});
+
+function loop(){
+  // timecode: film clock driven by scroll
+  const sec=scrollY/40;const hh=Math.floor(sec/3600),mm=Math.floor(sec/60)%60,ss=Math.floor(sec)%60;
+  document.getElementById('tcv').textContent=[hh,mm,ss].map(v=>String(v).padStart(2,'0')).join(':');
+  requestAnimationFrame(loop);
+}
+addEventListener('scroll',update,{passive:true});addEventListener('resize',()=>{fitView();update();});
+fitView();update();requestAnimationFrame(loop);
+
+/* ---------- 3D turntable + layout plan + phases (from the Blender model's plan_pins.json) ---------- */
+(() => {
+const RMm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const tt = document.getElementById("tt");
+if (tt){
+  const img = tt.querySelector("img"), F = 36, src = i => `assets/model/turn/t${String(i).padStart(2,"0")}.jpg`;
+  let f = 0, auto = !RMm, drag = null, loaded = false, inView = false;
+  const show = i => { f = ((i % F) + F) % F; img.src = src(f); };
+  const preload = () => { if (loaded) return; loaded = true; for (let i=0;i<F;i++){ const im = new Image(); im.src = src(i); } };
+  new IntersectionObserver(es => es.forEach(e => { inView = e.isIntersecting; if (inView) preload(); }), {rootMargin:"600px 0px"}).observe(tt);
+  setInterval(() => { if (auto && inView && !drag && !document.hidden) show(f + 1); }, 150);
+  tt.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; auto = false; drag = {x:e.clientX, f0:f}; tt.setPointerCapture(e.pointerId); });
+  tt.addEventListener("pointermove", e => { if (!drag) return; show(drag.f0 + Math.round((e.clientX - drag.x) / Math.max(8, tt.clientWidth / 60))); });
+  const end = () => { drag = null; }; tt.addEventListener("pointerup", end); tt.addEventListener("pointercancel", end);
+  tt.querySelectorAll("button").forEach(b => b.onclick = () => { auto = false; show(f + 3 * +b.dataset.d); });
+  tt.addEventListener("keydown", e => { if (e.key === "ArrowLeft"){ auto = false; show(f - 1); e.preventDefault(); } else if (e.key === "ArrowRight"){ auto = false; show(f + 1); e.preventDefault(); } });
+}
+const PH = [
+  {c:"#9C8E78", yr:"2027", t:"التصاريح والدراسات", items:["قانون السواحل وNatura 2000","دراسة الـ marès والجرف (geotech)","الوصول من البحر ومن الطريق"]},
+  {c:"#C9A24A", yr:"2028 – 2029", t:"الوصول والبير والمغارة", items:["بافيليون الوصول والباركينج","بير الأسانسير والسلم","حمام المغارة على مستوى البحر","المرسى الصغير","السويتات التحتانية ({low} سويت: +10 و+21)"]},
+  {c:"#7FB8B3", yr:"2029 – 2030", t:"السويتات العليا والبار", items:["السويتات الفوقانية ({up} سويت: +36 و+48)","بار الغروب في وش الجرف"]},
+  {c:"#C98B6A", yr:"2030", t:"الممشى والمطل", items:["ممشى على حافة الجرف ({posts} علامة)","المطل والـ taula على {lk} م"]}];
+const AM = [
+  {k:"arrival", ph:1, t:"بافيليون الوصول", d:"فوق الهضبة، والباركينج والطريق من الشمال"},
+  {k:"shaft", ph:1, t:"بير الأسانسير والسلم", d:"راس إزاز صغير فوق، و65 م لحد البحر"},
+  {k:"grotto", ph:1, t:"حمام المغارة", d:"ميه بحر في مغارة على مستوى البحر"},
+  {k:"jetty", ph:1, t:"المرسى", d:"الوصول بالمركب، زي مشهد البداية"},
+  {k:"suites_lower", ph:1, t:"السويتات التحتانية", d:"{low} سويت على +10 و+21 م، لوجيا محفورة"},
+  {k:"suites_upper", ph:2, t:"السويتات الفوقانية", d:"{up} سويت على +36 و+48 م، تراسات مقطوعة"},
+  {k:"bar", ph:2, t:"بار الغروب", d:"في وش الجرف على +16 م، فكرة Cova d'en Xoroi"},
+  {k:"trail", ph:3, t:"الممشى على الحافة", d:"جزء من Camí de Cavalls، {posts} علامة"},
+  {k:"lookout", ph:3, t:"المطل والـ taula", d:"أعلى نقطة قريبة، {lk} م"}];
+const fill = (t, m) => t.replace(/\{(\w+)\}/g, (_, k) => m[k] ?? "");
+const iso2 = s => s.replace(/([+±]\d+)/g, "⁦$1⁩");
+fetch("assets/model/plan_pins.json").then(r => r.json()).then(J => {
+  const S = J.suites, m = {low:S["+10"] + S["+21"], up:S["+36"] + S["+48"], posts:J.trail_posts, lk:J.lookout_m};
+  const map = document.getElementById("layMap"), list = document.getElementById("layList");
+  map.style.setProperty("--pw", J.plan_w_m);
+  list.innerHTML = AM.map((a,i) => `<li data-k="${a.k}"><span class="n" style="background:${PH[a.ph].c}">${i+1}</span><div><b>${a.t}</b><small>${iso2(fill(a.d, m))} · المرحلة ${a.ph}</small></div></li>`).join("");
+  AM.forEach((a,i) => { const p = J.pins[a.k]; if (!p) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "lay-pin"; b.dataset.k = a.k; b.textContent = i+1;
+    b.style.left = Math.min(96, Math.max(4, p[0])) + "%"; b.style.top = Math.min(95, Math.max(5, p[1])) + "%"; b.style.background = PH[a.ph].c;
+    b.title = a.t; b.setAttribute("aria-label", `${i+1}: ${a.t}`); map.appendChild(b); });
+  const hi = (k, on) => document.querySelectorAll(`#layout [data-k="${k}"]`).forEach(el => el.classList.toggle("hi", on));
+  document.querySelectorAll("#layout [data-k]").forEach(el => { el.addEventListener("mouseenter", () => hi(el.dataset.k, true)); el.addEventListener("mouseleave", () => hi(el.dataset.k, false));
+    el.addEventListener("click", () => { document.querySelectorAll("#layout .hi").forEach(x => x.classList.remove("hi")); hi(el.dataset.k, true); }); });
+  document.getElementById("phList").innerHTML = PH.map((p,i) => `<div class="ph-card" style="--c:${p.c}"><div class="yr">المرحلة ${i} · ${p.yr}</div><h3>${p.t}</h3><ul>${p.items.map(x => `<li>${iso2(fill(x, m))}</li>`).join("")}</ul>${i===1?'<div class="k">أول حاجة تتباع: المغارة والسويتات التحتانية</div>':''}</div>`).join("");
+}).catch(() => {});
+})();
+
+/* ---------- test hook: ?at=<id> jumps there instantly (headless screenshots) ---------- */
+const AT=new URLSearchParams(location.search).get('at');
+if(AT){document.documentElement.style.scrollBehavior='auto';document.querySelectorAll('.reveal,#rank,#profile').forEach(e=>e.classList.add('in'));
+  const go=()=>{const el=document.getElementById(AT);if(el){scrollTo(0,el.getBoundingClientRect().top+scrollY);update();}};go();addEventListener('load',()=>{go();setTimeout(go,400);});}
+
+/* ---------- self-check (only with ?check) ---------- */
+if(location.search.includes('check')){document.querySelectorAll('img[loading]').forEach(i=>i.loading='eager');addEventListener('load',()=>setTimeout(()=>{
+  const W=document.documentElement.clientWidth,bad=[];
+  document.querySelectorAll('body *').forEach(el=>{if(el.closest('#viewer')||el.closest('#vancore-switcher'))return;const b=el.getBoundingClientRect();if(b.width&&(b.right>W+1||b.left<-1)){const s=getComputedStyle(el);if(!el.closest('.kb')&&!el.closest('.site-hero'))bad.push(el.tagName+'.'+el.className+' '+Math.round(b.left)+'..'+Math.round(b.right));}});
+  const imgs=[...document.images].map(i=>{i.loading='eager';return i;});
+  const pre=document.createElement('pre');pre.id='chk';pre.style.cssText='position:fixed;inset:0 0 auto 0;z-index:99999;background:#fff;color:#000;font:16px/1.4 Consolas,monospace;white-space:pre-wrap;direction:ltr;text-align:left;padding:12px;margin:0';
+  pre.textContent=JSON.stringify({W,scrollW:document.documentElement.scrollWidth,over:bad.slice(0,20),imgs:imgs.length,broken:imgs.filter(i=>!i.naturalWidth).map(i=>i.getAttribute('src')),fonts:[...document.fonts].filter(f=>f.status==='loaded').map(f=>f.family).filter((v,i,a)=>a.indexOf(v)===i)},null,1);
+  document.body.appendChild(pre);},1500));}
+</script>
+<script src="../shared/switcher.js" data-project="caves" defer></script>
+</body>
+</html>
